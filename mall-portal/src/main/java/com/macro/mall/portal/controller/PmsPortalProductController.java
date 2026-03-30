@@ -3,6 +3,7 @@ package com.macro.mall.portal.controller;
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.model.PmsProduct;
+import com.macro.mall.portal.annotation.RedisCache;
 import com.macro.mall.portal.domain.PmsPortalProductDetail;
 import com.macro.mall.portal.domain.PmsProductCategoryNode;
 import com.macro.mall.portal.service.PmsPortalProductService;
@@ -34,6 +35,11 @@ public class PmsPortalProductController {
             in= ParameterIn.QUERY,schema = @Schema(type = "integer",defaultValue = "0",allowableValues = {"0","1","2","3","4"}))
     @RequestMapping(value = "/search", method = RequestMethod.GET)
     @ResponseBody
+    @RedisCache(
+            keyPrefix = "product:search:",
+            key = {"#keyword", "#brandId", "#productCategoryId", "#pageNum", "#pageSize", "#sort"},
+            expire = 1800
+    )
     public CommonResult<CommonPage<PmsProduct>> search(@RequestParam(required = false) String keyword,
                                                        @RequestParam(required = false) Long brandId,
                                                        @RequestParam(required = false) Long productCategoryId,
@@ -55,6 +61,7 @@ public class PmsPortalProductController {
     @Operation(summary = "获取前台商品详情")
     @RequestMapping(value = "/detail/{id}", method = RequestMethod.GET)
     @ResponseBody
+    @RedisCache(keyPrefix = "portal:product:detail", key = {"#id"})
     public CommonResult<PmsPortalProductDetail> detail(@PathVariable Long id) {
         PmsPortalProductDetail productDetail = portalProductService.detail(id);
         return CommonResult.success(productDetail);

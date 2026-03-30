@@ -3,9 +3,13 @@ spring:
     nacos:
       discovery:
         server-addr: http://localhost:8848
+        username: nacos
+        password: nacos
       config:
         server-addr: http://localhost:8848
         file-extension: yaml
+        username: nacos
+        password: nacos
 logging:
   level:
-    root: debug
+    root: info

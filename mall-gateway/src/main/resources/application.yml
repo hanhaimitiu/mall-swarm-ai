@@ -1,5 +1,8 @@
 server:
   port: 8201
+logging:
+  level:
+    root: INFO #关闭 Nacos 的 DEBUG 日志
 spring:
   mvc:
     pathmatch:

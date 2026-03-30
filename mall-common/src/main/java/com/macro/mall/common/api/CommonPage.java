@@ -82,4 +82,5 @@ public class CommonPage<T> {
     public void setTotal(Long total) {
         this.total = total;
     }
+
 }

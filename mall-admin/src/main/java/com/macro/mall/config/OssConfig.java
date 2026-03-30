@@ -1,6 +1,7 @@
 package com.macro.mall.config;
 
 import com.aliyun.oss.OSSClient;
+import io.minio.MinioClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,14 +12,21 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class OssConfig {
-    @Value("${aliyun.oss.endpoint}")
-    private String ALIYUN_OSS_ENDPOINT;
-    @Value("${aliyun.oss.accessKeyId}")
-    private String ALIYUN_OSS_ACCESSKEYID;
-    @Value("${aliyun.oss.accessKeySecret}")
-    private String ALIYUN_OSS_ACCESSKEYSECRET;
+    @Value("${minio.endpoint}")
+    private String endpoint;
+
+    @Value("${minio.accessKey}")
+    private String accessKey;
+
+    @Value("${minio.secretKey}")
+    private String secretKey;
+
+    // 替换原来的 OSSClient Bean
     @Bean
-    public OSSClient ossClient(){
-        return new OSSClient(ALIYUN_OSS_ENDPOINT,ALIYUN_OSS_ACCESSKEYID,ALIYUN_OSS_ACCESSKEYSECRET);
+    public MinioClient minioClient() {
+        return MinioClient.builder()
+                .endpoint(endpoint)       // MinIO 服务地址
+                .credentials(accessKey, secretKey)  // 密钥
+                .build();
     }
 }

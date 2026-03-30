@@ -13,6 +13,7 @@ import com.macro.mall.search.domain.EsProduct;
 import com.macro.mall.search.domain.EsProductRelatedInfo;
 import com.macro.mall.search.repository.EsProductRepository;
 import com.macro.mall.search.service.EsProductService;
+import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -147,6 +148,11 @@ public class EsProductServiceImpl implements EsProductService {
         }
         //按相关度
         nativeQueryBuilder.withSort(Sort.by(Sort.Order.desc("_score")));
+        return getEsProducts(pageable, nativeQueryBuilder);
+    }
+
+    @NotNull
+    private Page<EsProduct> getEsProducts(Pageable pageable, NativeQueryBuilder nativeQueryBuilder) {
         NativeQuery nativeQuery = nativeQueryBuilder.build();
         LOGGER.info("DSL:{}", nativeQuery.getQuery().toString());
         SearchHits<EsProduct> searchHits = elasticsearchTemplate.search(nativeQuery, EsProduct.class);
@@ -161,7 +167,7 @@ public class EsProductServiceImpl implements EsProductService {
     public Page<EsProduct> recommend(Long id, Integer pageNum, Integer pageSize) {
         Pageable pageable = PageRequest.of(pageNum, pageSize);
         List<EsProduct> esProductList = productDao.getAllEsProductList(id);
-        if (esProductList.size() > 0) {
+        if (!esProductList.isEmpty()) {
             EsProduct esProduct = esProductList.get(0);
             String keyword = esProduct.getName();
             Long brandId = esProduct.getBrandId();
@@ -199,14 +205,7 @@ public class EsProductServiceImpl implements EsProductService {
                     .scoreMode(FunctionScoreMode.Sum)
                     .minScore(2.0);
             nativeQueryBuilder.withQuery(builder -> builder.functionScore(functionScoreQueryBuilder.build()));
-            NativeQuery nativeQuery = nativeQueryBuilder.build();
-            LOGGER.info("DSL:{}", nativeQuery.getQuery().toString());
-            SearchHits<EsProduct> searchHits = elasticsearchTemplate.search(nativeQuery, EsProduct.class);
-            if(searchHits.getTotalHits()<=0){
-                return new PageImpl<>(ListUtil.empty(),pageable,0);
-            }
-            List<EsProduct> searchProductList = searchHits.stream().map(SearchHit::getContent).collect(Collectors.toList());
-            return new PageImpl<>(searchProductList,pageable,searchHits.getTotalHits());
+            return getEsProducts(pageable, nativeQueryBuilder);
         }
         return new PageImpl<>(ListUtil.empty());
     }
