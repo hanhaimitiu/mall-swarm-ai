@@ -19,6 +19,7 @@
         <module>mall-monitor</module>
         <module>mall-gateway</module>
         <module>mall-auth</module>
+        <module>mall-ai</module>
     </modules>
 
     <parent>
@@ -313,7 +314,7 @@
         </plugins>
     </build>
 
-    <!--使用aliyun的镜像源提升依赖下载速度-->
+    <!--使用 aliyun 的镜像源提升依赖下载速度-->
     <repositories>
         <repository>
             <id>aliyunmaven</id>
@@ -324,6 +325,15 @@
             <id>central2</id>
             <name>central2</name>
             <url>https://repo1.maven.org/maven2/</url>
+        </repository>
+        <!-- Spring Milestone 仓库，用于获取 Spring AI 等里程碑版本 -->
+        <repository>
+            <id>spring-milestone</id>
+            <name>Spring Milestone</name>
+            <url>https://repo.spring.io/milestone</url>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
         </repository>
     </repositories>
 
